@@ -125,8 +125,25 @@ def exercise(app, window, web, authority, backend):
             [pt.x() / (surface.width() - 1), pt.y() / (surface.height() - 1)],
         ]}
 
+    stall_after_input = "--stall-after-input" in sys.argv
+
     def send(packet, viewer=first):
-        return request(port, "/srvr-web/input", "POST", packet, viewer=viewer)[0]
+        nonlocal stall_after_input
+        status = request(port, "/srvr-web/input", "POST", packet, viewer=viewer)[0]
+        if status == 204:
+            # HTTP 204 acknowledges a queued event, not QML execution. This
+            # fixture makes synchronous HTTP requests on the Qt thread, so
+            # explicitly service the production dispatcher before unrelated
+            # high-DPI paint events consume the input's freshness budget.
+            # next_input() still applies every normal age/layout/lease gate.
+            web._tick()
+            if stall_after_input:
+                stall_after_input = False
+                # Reproduce a slow runner immediately after the first accepted
+                # input. The old helper left that input queued until it expired.
+                time.sleep(1.35)
+                print("SRVR_INPUT_DISPATCH_STALL_REGRESSION_PASS", flush=True)
+        return status
 
     def click(name_or_item, frame, viewer=first):
         return send(input_packet(name_or_item, frame, viewer), viewer)

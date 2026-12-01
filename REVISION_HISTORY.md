@@ -1,3 +1,7 @@
+# v26.12.01.02
+
+Fix the macOS Intel browser test dispatch race; include the controlled UI-thread stall regression in desktop CI. Preserve v26.12.01.01 functionality and styling.
+
 # v26.12.01.01
 
 Approved shared charcoal gradients for SRVR and CTRL-TS; queued Setup labels, preset confirmation widths, localhost, native macOS config panels and boxed Geometry headings. See CHANGE_SUMMARY_v26.12.01.01.md.
