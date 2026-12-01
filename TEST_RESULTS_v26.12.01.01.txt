@@ -1,0 +1,21 @@
+HV P2P v26.12.01.01 — local verification, 1 December 2026
+
+PASS: All 71 source-check programs, with PySide6 6.11.1 installed.
+Includes host C++ protocol fixtures, motion safety/backend regressions,
+PDM integration and OTA tests, startup/port recovery, QML monitoring,
+independent browser layouts, Retina PNG delivery, shared tabs,
+per-view focus/config dialogs, device links, firmware gates and reconnect.
+PASS: Localhost page, localhost session/disconnect, rejected spoofed Host,
+mismatched Origin and non-loopback peer attempting loopback access.
+PASS: Four SRVR pages rendered for visual inspection. Confirmation text
+fits its button at 1280x720 and 1672x941. Geometry headings match fields.
+PASS: SRVR browser JavaScript and PDM dashboard JavaScript parse.
+PASS: Git diff whitespace check.
+
+Native Arduino compilation and frozen macOS Intel, Apple Silicon and
+Windows x64 builds: GitHub Actions gates, not locally completed.
+Native macOS Save/Load panel appearance: requires the macOS app.
+Physical ESP32 display appearance/performance, RS485, brake, E-Stop,
+motion, Ethernet and OTA on real devices: not verified on hardware here.
+
+The source regression output is SOURCE_REGRESSION_LOG_v26.12.01.01.txt.

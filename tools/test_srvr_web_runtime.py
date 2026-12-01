@@ -61,6 +61,17 @@ def exercise(app, window, web, authority, backend):
     root = request(port, "/")
     assert root[0] == 200 and b"HV P2P SRVR" in root[2] and b"<form" not in root[2]
     assert "frame-ancestors 'none'" in root[1]["Content-Security-Policy"]
+    assert request(port, "/", headers={"Host": f"localhost:{port}"})[0] == 200
+    assert request(port, "/", headers={"Host": f"localhost.evil.example:{port}"})[0] == 403
+    local = {"Host": f"localhost:{port}", "Origin": f"http://localhost:{port}"}
+    status, _, body = request(port, "/srvr-web/session", "POST", {}, headers=local)
+    assert status == 200
+    local_viewer = json.loads(body)["viewer"]
+    assert request(port, "/srvr-web/disconnect", "POST", {}, viewer=local_viewer, headers=local)[0] == 204
+    assert request(port, "/srvr-web/session", "POST", {},
+                   headers={"Host": f"localhost:{port}", "Origin": f"http://127.0.0.1:{port}"})[0] == 403
+    assert web.server._on_lan("127.0.0.1", "127.0.0.1")
+    assert not web.server._on_lan("127.0.0.1", "172.20.1.101")
     for kind in ("app.css", "app.js"):
         assert request(port, f"/srvr-web/{kind}")[0] == 200
     assert request(legacy, "/")[0] == 404
@@ -144,8 +155,9 @@ def exercise(app, window, web, authority, backend):
     assert (image.width(), image.height()) == sizes[first]
     second_image = QImage.fromData(second_png)
     assert (second_image.width(), second_image.height()) == sizes[second]
-    pixel, background = image.pixelColor(2, 2), window.color()
-    assert pixel == background, (pixel, background)
+    # Both ends of the approved charcoal background must reach the browser.
+    assert image.pixelColor(2, 2) == QColor("#141b20")
+    assert image.pixelColor(2, image.height() - 3) == QColor("#0f1316")
 
     # The intended physical-pixel image must include all four quadrants on Retina.
     retina = QImage(64, 32, QImage.Format.Format_ARGB32_Premultiplied)
@@ -361,6 +373,7 @@ def exercise(app, window, web, authority, backend):
 def check_geometry_layout(window):
     headings = scene_item(window, "geometryColumnHeadings")
     header_fields = [item for item in headings.childItems() if item.property("text") is not None]
+    assert [item.property("text") for item in header_fields] == ["Point", "X (Tracking)", "Y (Sag)", "Z (Offset)"]
     for index in range(5):
         label, *fields = scene_item(window, f"geometryPointRow{index}").childItems()
         assert label.property("text") == f"P{index + 1}"

@@ -1,3 +1,7 @@
+# v26.12.01.01
+
+Approved shared charcoal gradients for SRVR and CTRL-TS; queued Setup labels, preset confirmation widths, localhost, native macOS config panels and boxed Geometry headings. See CHANGE_SUMMARY_v26.12.01.01.md.
+
 # v26.11.16.05 — 2026-11-16
 
 - Fix the SRVR browser keep-alive test used by GitHub Actions. It now allows Qt to render a fresh PNG when the original expires and verifies that the response uses the original TCP connection.
