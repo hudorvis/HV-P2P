@@ -1,3 +1,7 @@
+# v26.12.01.03
+
+Deep code audit: fix stale config exports and reject non-finite numeric settings/imports. Trim redundant comments and unused resources/imports; preserve approved styling, safety gates and firmware authority.
+
 # v26.12.01.02
 
 Fix the macOS Intel browser test dispatch race; include the controlled UI-thread stall regression in desktop CI. Preserve v26.12.01.01 functionality and styling.

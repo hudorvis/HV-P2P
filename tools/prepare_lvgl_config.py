@@ -8,7 +8,6 @@ turns on only the project settings that differ from the stock template.
 from pathlib import Path
 import argparse
 import re
-import sys
 
 REQUIRED_FONTS = (8, 10, 12, 14, 16, 18, 24)
 

@@ -1,0 +1,19 @@
+HV P2P v26.12.01.03 — verification, 1 December 2026
+
+PASS: All 71 source-check programs with PySide6 6.11.1 installed.
+PASS: Pending-autosave configuration export regression.
+PASS: Non-finite numeric edits leave live state and disk unchanged.
+PASS: Invalid/non-finite numeric imports are rejected before application.
+PASS: Full browser regression with the controlled --stall-after-input case.
+PASS: Ruff F-series scan across all Python files: no findings.
+PASS: SRVR and PDM JavaScript parse checks.
+PASS: Qt QML checker at the existing --max-warnings -1 threshold.
+PASS: Source hygiene, release identities and embedded PDM asset equality.
+PASS: Source checksums, Git whitespace and source ZIP integrity (packaging gate).
+
+Baseline v26.12.01.02 native GitHub build passed all firmware and three desktop
+targets, plus combined packaging. That does not prove this revision compiled.
+v26.12.01.03 native compilation: new GitHub run required.
+Physical hardware operation and installed macOS UI/permissions: not verified here.
+
+See DEEP_CODE_AUDIT_v26.12.01.03.md and AUDIT_FEATURE_MATRIX_v26.12.01.03.md.

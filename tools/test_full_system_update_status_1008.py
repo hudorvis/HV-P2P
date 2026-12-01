@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 from pathlib import Path
-import re
 ROOT=Path(__file__).resolve().parents[1]
-VER='26.12.01.02'
+VER='26.12.01.03'
 C=(ROOT/f'HV_P2P_CTRL_EDGEBOX_v{VER}'/f'HV_P2P_CTRL_EDGEBOX_v{VER}.ino').read_text()
 W=(ROOT/f'HV_P2P_W1P_EDGEBOX_v{VER}'/f'HV_P2P_W1P_EDGEBOX_v{VER}.ino').read_text()
 T=(ROOT/f'HV_P2P_CTRL_TS_v{VER}'/f'HV_P2P_CTRL_TS_v{VER}.ino').read_text()

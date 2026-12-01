@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-B=(ROOT/'SRVR_GitHub_v26.12.01.02/backend.py').read_text()
-C=(ROOT/'HV_P2P_CTRL_EDGEBOX_v26.12.01.02/HV_P2P_CTRL_EDGEBOX_v26.12.01.02.ino').read_text()
-T=(ROOT/'HV_P2P_CTRL_TS_v26.12.01.02/HV_P2P_CTRL_TS_v26.12.01.02.ino').read_text()
+B=(ROOT/'SRVR_GitHub_v26.12.01.03/backend.py').read_text()
+C=(ROOT/'HV_P2P_CTRL_EDGEBOX_v26.12.01.03/HV_P2P_CTRL_EDGEBOX_v26.12.01.03.ino').read_text()
+T=(ROOT/'HV_P2P_CTRL_TS_v26.12.01.03/HV_P2P_CTRL_TS_v26.12.01.03.ino').read_text()
 
 # Cumulative HMI fault counters must retain their baseline; .03.02 accidentally
 # zeroed them after every packet and generated a 4 Hz log/UI storm forever.
@@ -31,7 +31,8 @@ assert 'if self.smoke_test:' in B
 # Auto-save remains enabled, but expensive backup/file/directory fsync work is
 # moved off the Qt UI thread and rapid edits coalesce to the latest snapshot.
 assert 'target=self._config_write_worker' in B
-assert 'self._queue_config_write(json.dumps(c, indent=2) + "\\n"' in B
+assert 'payload = json.dumps(c, indent=2, allow_nan=False)' in B
+assert 'self._queue_config_write(payload, make_backup=make_backup)' in B
 assert 'self._config_write_queue = queue.Queue(maxsize=1)' in B
 assert 'self._stop_config_writer()' in B
 

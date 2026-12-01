@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 from pathlib import Path
-import re
 ROOT=Path(__file__).resolve().parents[1]
-VER='26.12.01.02'; SEM='v'+VER
+VER='26.12.01.03'; SEM='v'+VER
 must=[
  ROOT/f'HV_P2P_CTRL_EDGEBOX_v{VER}/HV_P2P_CTRL_EDGEBOX_v{VER}.ino',
  ROOT/f'HV_P2P_CTRL_TS_v{VER}/HV_P2P_CTRL_TS_v{VER}.ino',

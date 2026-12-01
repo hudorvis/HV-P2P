@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 from pathlib import Path
-import importlib.util, tempfile, hashlib, json
+import importlib.util, tempfile, hashlib
 ROOT=Path(__file__).resolve().parents[1]
 p=ROOT/'tools/native_build_firmware.py'
 spec=importlib.util.spec_from_file_location('nbf',p); m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
@@ -11,7 +11,7 @@ with tempfile.TemporaryDirectory() as td:
     d=Path(td); c=d/'c.bin'; w=d/'w.bin'; p=d/'p.bin'; out=d/'bundle'
     c.write_bytes(b'\xe9CTRL'); w.write_bytes(b'\xe9W1P'); p.write_bytes(b'\xe9PDM')
     doc=m.make_firmware_bundle(c,w,p,out)
-    assert set(doc['images'])=={'ctrl','w1p','pdm'} and doc['release']=='v26.12.01.02'
+    assert set(doc['images'])=={'ctrl','w1p','pdm'} and doc['release']=='v26.12.01.03'
     assert (out/'ctrl.bin').read_bytes()==b'\xe9CTRL' and (out/'w1p.bin').read_bytes()==b'\xe9W1P'
     assert (out/'pdm.bin').read_bytes()==b'\xe9PDM'
     assert doc['images']['pdm']['target']=='OLIMEX_ESP32_POE_ISO'

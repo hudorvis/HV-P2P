@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 from pathlib import Path
-import sys
 ROOT=Path(__file__).resolve().parents[1]
 files=sorted(p for p in ROOT.rglob("*.py") if "__pycache__" not in p.parts)
 for p in files:
