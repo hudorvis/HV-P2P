@@ -1,3 +1,7 @@
+# v26.12.17.02 — 17 December 2026
+
+Fix the E-Stop test after GitHub Actions run 93. A stationary simulated W1P now reports its last position when sending a healthy status. Verify recovery from expired position feedback before simulating a CTRL-only fault. Production logic is unchanged from v26.12.17.01.
+
 # v26.12.17.01 — 17 December 2026
 
 Handle the W1P watchdog timestamp at clock rollover. Bound velocity refresh to fresh SRVR decisions, preserve low-speed zero requests and check drive sample age. Validate configuration before applying it. Give Free-D output independent timing and recover PDM history without SD storage. Add runtime regressions for these changes.

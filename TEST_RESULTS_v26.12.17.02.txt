@@ -1,0 +1,44 @@
+HV P2P v26.12.17.02 | 17 December 2026 | Candidate verification
+
+Baseline v26.12.01.03   71 local checks passed. GitHub run 46645047535 succeeded.
+v26.12.17.01 run 93     Firmware passed. Windows exposed an implausible stationary test position.
+v26.12.17.02 fixture    CTRL-only banner passed after stale feedback and a one-second delay.
+Candidate source        74 checks passed, including five PySide6 scripts.
+                        The 74 entries are top-level invocations. Some are static contracts.
+Additional browser test Delayed-input regression passed.
+Qt offscreen            Resources compiled, all four pages, Monitoring and independent browser passed.
+                        Source smoke used fixture firmware. No frozen binary was produced.
+Chromium                Five and 240 samples per channel exported, settings and reconnect passed.
+Free-D                  598 D1 datagrams checked at five rates on loopback.
+Host C++                Nine tests passed with ASan and UBSan. Leak detection was disabled.
+Python                  93 files compiled for syntax. Ruff F rules passed.
+JavaScript              SRVR, PDM and the test harness passed Node syntax checks.
+QML                     Zero errors. 1,122 unqualified-access warnings remain at the repository lint setting.
+Prior v26.12.17.01      78% combined Python statements and branches in eight SRVR modules over eight runs.
+Workflow                YAML parsed. Source checks covered metadata, staging and packaging.
+Native build            Recorded separately in GitHub Actions for this version.
+Hardware                No live hardware results. See the native-build and bench checklist.
+
+Reproduce on a Linux host with Python 3.12, PySide6 6.11.1, G++, Node, Ruff and the repository prerequisites.
+Run from the repository root. The optional dashboard test needs Playwright and Chromium.
+
+export PYTHONDONTWRITEBYTECODE=1 QT_QPA_PLATFORM=offscreen
+sha256sum -c CHECKSUMS_SHA256.txt
+python3 tools/run_all_source_checks.py
+python3 tools/test_srvr_web_runtime.py --stall-after-input
+python3 tools/measure_freed_loopback.py
+node tools/test_pdm_dashboard.cjs
+ruff check --no-cache --select F .
+
+The protocol runner skips the five desktop scripts when PySide6 is absent. Verify that all 74 entries ran.
+The test log includes expected download retry simulations and a deliberately occupied bind port.
+The sandbox restricted AF_NETLINK, so interface enumeration and real LAN routing remain unverified.
+The ASan and UBSan rerun used GCC 14.2 with the following additional flags.
+
+-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -fno-pie -no-pie -g -O1
+ASAN_OPTIONS=detect_leaks=0
+
+For the smoke test, compile resources.qrc into rc_resources.py in a temporary SRVR copy.
+Use the fixture bundle built by PdmIntegration.setUp in tools/test_pdm_integration.py.
+Set HVP2P_REQUIRE_PDM_IMAGE=1, QT_QUICK_BACKEND=software and QT_QUICK_CONTROLS_STYLE=Basic.
+Run python3 main.py --smoke-test from that copy. GitHub must repeat the checks with real firmware.
