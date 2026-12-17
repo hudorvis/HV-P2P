@@ -1,3 +1,7 @@
+# v26.12.17.01 — 17 December 2026
+
+Handle the W1P watchdog timestamp at clock rollover. Bound velocity refresh to fresh SRVR decisions, preserve low-speed zero requests and check drive sample age. Validate configuration before applying it. Give Free-D output independent timing and recover PDM history without SD storage. Add runtime regressions for these changes.
+
 # v26.12.01.03
 
 Deep code audit: fix stale config exports and reject non-finite numeric settings/imports. Trim redundant comments and unused resources/imports; preserve approved styling, safety gates and firmware authority.

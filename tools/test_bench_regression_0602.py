@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""v26.12.01.03 locked-scope bench regressions for the five requested fixes."""
+"""v26.12.17.01 locked-scope bench regressions for the five requested fixes."""
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-VER = '26.12.01.03'
+VER = '26.12.17.01'
 B = (ROOT / f'SRVR_GitHub_v{VER}' / 'backend.py').read_text(encoding='utf-8')
 M = (ROOT / f'SRVR_GitHub_v{VER}' / 'qml' / 'Main.qml').read_text(encoding='utf-8')
 S = (ROOT / f'SRVR_GitHub_v{VER}' / 'qml' / 'pages' / 'SetupPage.qml').read_text(encoding='utf-8')
@@ -13,8 +13,8 @@ W = next((ROOT / f'HV_P2P_W1P_EDGEBOX_v{VER}').glob('*.ino')).read_text(encoding
 T = next((ROOT / f'HV_P2P_CTRL_TS_v{VER}').glob('*.ino')).read_text(encoding='utf-8')
 
 # 1) Limit Calibration random stops: keep the proven cadence/watchdog values
-# unchanged, but renew the short background VEL lease from fresh CTRL packets
-# only while the physical raw stick remains coherent with the command producer.
+# unchanged. CTRL may revoke a lease, but only a new motion decision can extend it
+# beyond the original producer deadline.
 assert 'VEL_KEEPALIVE_S = 0.15' in B
 assert 'VEL_BACKGROUND_REFRESH_S = 0.18' in B
 assert 'VEL_REFRESH_LEASE_S = 0.22' in B
@@ -22,8 +22,9 @@ assert 'VEL_REFRESH_AXIS_TOL = 0.035' in B
 assert 'static const uint32_t W1P_VEL_COMMAND_TIMEOUT_MS = 500;' in W
 assert 'def renew_velocity_refresh_from_controller(self, source_axis, unsafe: bool = False):' in B
 renew = B[B.index('    def renew_velocity_refresh_from_controller'):B.index('    def clear_velocity_refresh', B.index('    def renew_velocity_refresh_from_controller'))]
-for token in ('self._vel_refresh_source_axis', 'VEL_REFRESH_AXIS_TOL', 'self._vel_refresh_until = time.monotonic() + VEL_REFRESH_LEASE_S'):
+for token in ('self._vel_refresh_source_axis', 'VEL_REFRESH_AXIS_TOL', 'time.monotonic() >= self._vel_refresh_until'):
     assert token in renew, f'CTRL-coherent VEL lease renewal missing {token}'
+assert 'self._vel_refresh_until = time.monotonic() +' not in renew
 assert 'self._vel_refresh_text = ""' in renew and 'self._vel_refresh_source_axis = None' in renew
 worker = B[B.index('    def _controller_worker'):B.index('    @staticmethod\n    def _parse_control_packet')]
 for token in ('FLAG_ESTOP_PRESSED', 'FLAG_ADS1115_FAULT', 'FLAG_CTRL_HMI_FAULT', 'FLAG_CTRL_FW_FAULT'):

@@ -4,14 +4,14 @@ from pathlib import Path
 import hashlib, re, struct
 
 ROOT = Path(__file__).resolve().parents[1]
-VER = '26.12.01.03'
+VER = '26.12.17.01'
 CTRL = ROOT / f'HV_P2P_CTRL_EDGEBOX_v{VER}' / f'HV_P2P_CTRL_EDGEBOX_v{VER}.ino'
 W1P = ROOT / f'HV_P2P_W1P_EDGEBOX_v{VER}' / f'HV_P2P_W1P_EDGEBOX_v{VER}.ino'
 TS = ROOT / f'HV_P2P_CTRL_TS_v{VER}' / f'HV_P2P_CTRL_TS_v{VER}.ino'
 FRAME_CTRL = ROOT / f'HV_P2P_CTRL_EDGEBOX_v{VER}' / 'HV_P2P_RS485_Frame.h'
 FRAME_TS = ROOT / f'HV_P2P_CTRL_TS_v{VER}' / 'HV_P2P_RS485_Frame.h'
 IMG_HDR = ROOT / f'HV_P2P_CTRL_EDGEBOX_v{VER}' / 'HV_P2P_CTRL_TS_Firmware_Image.h'
-SRVR_DIR = ROOT / 'SRVR_GitHub_v26.12.01.03'
+SRVR_DIR = ROOT / 'SRVR_GitHub_v26.12.17.01'
 SRVR = SRVR_DIR / 'backend.py'
 MAIN = SRVR_DIR / 'main.py'
 SETUP_QML = SRVR_DIR / 'qml' / 'pages' / 'SetupPage.qml'
@@ -216,10 +216,9 @@ must('CTRL_TS_SEMVER' in t and 'storedVersion == CTRL_TS_SEMVER' in t, 'CTRL-TS 
 must('Do NOT change g_fw_image_hash while the old application is still running' in t and 'return verify;' in t, 'CTRL-TS does not claim the staged image hash before reboot')
 must('MAX_IMAGE = 0x380000' in read(ROOT/'tools'/'embed_ctrl_ts_firmware.py'), 'CTRL-TS embed helper enforces the conservative 0x380000 target OTA slot')
 
-# Preserve the v26.10.19.01 motion, Modbus, watchdog, E-stop and Servo Enable locks.
-# This revision re-hashes only STATUS/service sample bookkeeping and brake
-# feedback age at millis() rollover. The stopped/braked proof and brake gates
-# retain the same decisions and thresholds.
+# VEL timestamp zero is valid at rollover. See test_w1p_watchdog_host.py.
+# Lock the two timestamp consumers below plus applyVelocity and the automatic
+# drive disable path. Brake, DI0, motion profile and Modbus locks are unchanged.
 expected_w1p={
 'modbusCRC16':'2d54f956989bcfd6a5b539664c14228f13046f16daca4911cd6467fcafe6cd3e',
 'modbusWaitForSilentGap':'46cb53133b81b90bcc184ace784e64e1f807823485cd1ea29ad3b228a4b94cb8',
@@ -236,17 +235,19 @@ expected_w1p={
 'servicePeerTimeout':'81d5f57232771f48dbe5edd46161f75a8f5adf2aee370e9bc6180d64d61a48ff',
 'preserveDisplayedPositionForMotorDirectionChange':'43dc038634f473df40ac2d6ca8e3d2f69be093170c20fcd71af652da695914e6',
 }
-for fn,h in expected_w1p.items(): must(normalized_func_hash(w,fn)==h, f'W1P reviewed v26.12.01.03 safety-critical logic preserved: {fn}')
+for fn,h in expected_w1p.items(): must(normalized_func_hash(w,fn)==h, f'W1P reviewed v26.12.17.01 safety-critical logic preserved: {fn}')
 
 expected_w1p_v07_safety={
+'serviceAutomaticDriveEnable':'2a9fb3c0ec5050ec424e00318b9e212d19cec6d87ea01af4b101884178d9db8f',
+'applyVelocity':'ab6db508bf1ee74ff82dead3e816a63219960715914e8d7c08bd088d18f4b8b7',
 'driveAutoEnableReady':'ce2cd73df1636f1ba2dd7ba23da9eca4f983ba3ee6a179dd9b5398ad831dc78f',
 'handleCommand':'a473d737d7ec8e5279e551a391efa68d3d146b22d5c41e344eca80974d0d6985',  # reviewed .05.11 SRVR authority-session revalidation
-'sendStatusLine':'f9584d12e16737609a543a9e7a7747b33380ef7127e26f6f6b46edef7391a35c',
-'serviceVelocityCommandWatchdog':'a6dc0d9244bf1c7b64d28291c56c8fcd20abb21af5566a5bf396e1723fdd9111',
+'sendStatusLine':'3dc6446fd320718b4114bdd11d97aaee73c6f89378f5347dcd8e273d75903ecc',
+'serviceVelocityCommandWatchdog':'3d427892e2af615220ca0b31ec4cae404a9176c0835cb57246709a66d0d6e25f',
 'recordDrivePositionSample':'3b67f3742005a459caff07f45cd41dba581c28da1ef8be43d757014b4cc44bea',
 'hvPrepareSafeServiceState':'80e78d9f3c6141761822da7fdbe172177e6ac99bad445cc8f3dc71edc247b777',
 }
-for fn,h in expected_w1p_v07_safety.items(): must(normalized_func_hash(w,fn)==h, f'W1P v26.12.01.03 reviewed safety extension hash locked: {fn}')
+for fn,h in expected_w1p_v07_safety.items(): must(normalized_func_hash(w,fn)==h, f'W1P v26.12.17.01 reviewed safety extension hash locked: {fn}')
 
 # v26.10.19.01 direct EdgeBox DO0 brake switching. These functions are kept
 # separately hash-locked because they are the only new physical brake authority.
@@ -257,7 +258,7 @@ expected_w1p_edgebox_brake={
 'serviceLeadshineBrakeTransitionStatus':'dad21a5c702d092e57324b24525bbcaa2fa1d6cd1fe6effcc91d969a80a9d53b',
 'serviceEdgeboxBrakeOutput':'d5df450c7d6bed5681096f4730ffe044f674498ddb13ccfec3ebd1c70585116d',
 }
-for fn,h in expected_w1p_edgebox_brake.items(): must(normalized_func_hash(w,fn)==h, f'W1P v26.12.01.03 reviewed EdgeBox brake logic hash locked: {fn}')
+for fn,h in expected_w1p_edgebox_brake.items(): must(normalized_func_hash(w,fn)==h, f'W1P v26.12.17.01 reviewed EdgeBox brake logic hash locked: {fn}')
 
 # Lock the W1P DI0 acquisition and its stop and servo-inhibit actions.
 must(normalized_func_hash(w, 'updateLocalInputs') == '2dc1e9837f45c667f13add12e1b3f3f8de708a88d83ccc6f9b9d1cffa48d593c',
@@ -285,6 +286,9 @@ must('BRAKE_DO0=' in extract_func(w,'sendStatusLine') and '"BRAKE_DO0"' in s and
 
 # v26.10.19.01 independent W1P command-deadman and service safety gate.
 wd=extract_func(w,'serviceVelocityCommandWatchdog')
+must(w.count('velocityCommandSeen') == 5 and 'static bool velocityCommandSeen = false;' in w
+     and 'velocityCommandSeen = true;' in extract_func(w, 'applyVelocity') and '!velocityCommandSeen' in wd,
+     'W1P distinguishes a zero timestamp from a missing VEL')
 must('W1P_VEL_COMMAND_TIMEOUT_MS = 500' in w, 'W1P independent VEL watchdog timeout is 500ms')
 must('lastVelocityCommandMs' in wd and 'lastPeerPacketMs' not in wd, 'W1P VEL watchdog keys only from VEL freshness, not generic peer traffic')
 must(all(tok in wd for tok in ('driveStopNow();','g.drive_writes_enabled = false','requestSoftwareSrvonInhibit(true, "VEL_WATCHDOG")')), 'W1P VEL watchdog stops, locks drive writes and drops software Servo Enable')
@@ -424,7 +428,7 @@ must('text:backend.bannerText' in main_qml and '♢' not in main_qml and '◇' n
 must('def _legacy_firmware_push_worker' in s and 'HTTPConnection' in s and '"/update/app"' in s and 'multipart/form-data' in s and 'daemon=True' in s and 'def _firmware_version_is_older' in s, 'SRVR has asynchronous backwards-compatible OTA push for older pre-beacon .01 field nodes without downgrading newer firmware')
 must('ctrl_present = bool(self._ctrl_connected() or self._ctrl_authority_fresh())' in s, 'legacy CTRL firmware bridge accepts either fresh control telemetry or fresh authority/HMI status presence')
 must('firmware_bundle=authority.bundle' in m, 'SRVR backend receives the already validated immutable firmware bundle for legacy OTA bridging')
-must('ctrl_version=v26.12.01.03' in c and 'FW=" + String(FW_VERSION)' in w, 'CTRL and W1P publish actual firmware identity for Setup')
+must('ctrl_version=v26.12.17.01' in c and 'FW=" + String(FW_VERSION)' in w, 'CTRL and W1P publish actual firmware identity for Setup')
 must('ctrlFirmwareVersion' in s and 'w1pFirmwareVersion' in s and 'ctrlEStopActive' in s and 'w1pEStopActive' in s, 'SRVR exposes locked CTRL/W1P Setup diagnostics')
 must('text:"Link"' in q and 'backend.ctrlTsRs485Active?"Active":"Disconnected"' in q, 'CTRL-TS Link uses physical RS485 Active/Disconnected semantics')
 must('anchors.rightMargin:root.f(15)' in q and 'anchors.leftMargin:root.f(15)' in q and q.count('width:(parent.width-root.f(1))/2') >= 2, 'Motion Profiles centre divider has even Mode 1/Mode 2 spacing')

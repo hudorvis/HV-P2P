@@ -106,6 +106,7 @@ def check_control_migration():
                 assert client.firmware_snapshot()[:2] == ("v26.11.12.04", False)
                 beacon = f"SRVR_FW|version={SEMVER}|session=test"
                 client.send(beacon)
+                client.arm_velocity_refresh("VEL 1.000", source_axis=0.5)
                 client.send("VEL 1.000")
                 deadline = time.monotonic() + 2
                 while time.monotonic() < deadline:
@@ -131,7 +132,9 @@ def check_control_migration():
 
                 status = f"STATUS FW={SEMVER} FW_MATCH=1 FW_AUTH=matched"
                 modern.sendto((status + "\n").encode(), peer)
-                assert rx.get(timeout=2) == status and client.connected
+                received = rx.get(timeout=2)
+                assert received.line == status and client.connected
+                assert received.peer == modern.getsockname() and received.received <= time.monotonic()
             finally:
                 client.close()
                 client.join(timeout=2)

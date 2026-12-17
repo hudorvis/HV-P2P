@@ -5,6 +5,7 @@ ROOT=Path(__file__).resolve().parents[1]
 checks=[
     ['python3',str(ROOT/'tools'/'test_encoder_position_feedback_101901.py')],
     ['python3',str(ROOT/'tools'/'test_w1p_feedback_timing.py')],
+    ['python3',str(ROOT/'tools'/'test_w1p_watchdog_host.py')],
     ['python3',str(ROOT/'tools'/'test_audit_regressions.py')],
     ['python3',str(ROOT/'tools'/'validate_edgebox_integration.py')],
     ['python3',str(ROOT/'tools'/'test_rs485_frame_host.py')],
@@ -57,6 +58,7 @@ checks=[
     ['python3',str(ROOT/'tools'/'test_srvr_authority_server.py')],
     ['python3',str(ROOT/'tools'/'test_pdm_integration.py')],
     ['python3',str(ROOT/'tools'/'test_pdm_ota_host.py')],
+    ['python3',str(ROOT/'tools'/'test_pdm_ring_host.py')],
     ['python3',str(ROOT/'tools'/'test_embed_tool.py')],
     ['python3',str(ROOT/'tools'/'test_native_build_orchestration.py')],
     ['python3',str(ROOT/'tools'/'test_arduino_ci_install.py')],
@@ -69,7 +71,7 @@ checks=[
     ['python3',str(ROOT/'tools'/'test_release_consistency.py')],
     ['python3',str(ROOT/'tools'/'test_source_hygiene.py')],
     ['python3',str(ROOT/'tools'/'test_python_syntax.py')],
-    ['python3',str(ROOT/'SRVR_GitHub_v26.12.01.03'/'tools'/'validate_project.py')],
+    ['python3',str(ROOT/'SRVR_GitHub_v26.12.17.01'/'tools'/'validate_project.py')],
 ]
 env=os.environ.copy(); env['PYTHONDONTWRITEBYTECODE']='1'
 for cmd in checks:
@@ -82,8 +84,8 @@ try:
 except Exception:
     print('\nBACKEND_RUNTIME_TEST_SKIPPED: PySide6 not installed in source-audit environment')
 else:
-    for test in (ROOT/'SRVR_GitHub_v26.12.01.03'/'tools'/'test_backend_logic.py',
-                 ROOT/'tools'/'test_pdm_qt_runtime.py', ROOT/'tools'/'test_srvr_startup_ui.py',
+    for test in (ROOT/'SRVR_GitHub_v26.12.17.01'/'tools'/'test_backend_logic.py',
+                 ROOT/'tools'/'test_audit_runtime.py', ROOT/'tools'/'test_pdm_qt_runtime.py', ROOT/'tools'/'test_srvr_startup_ui.py',
                  ROOT/'tools'/'test_srvr_web_runtime.py'):
         cmd=['python3',str(test)]
         print('\n==>', ' '.join(cmd), flush=True)

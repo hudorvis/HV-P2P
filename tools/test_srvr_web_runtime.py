@@ -414,8 +414,7 @@ def main():
 
         app = QApplication(["test_srvr_web_runtime", "-platform", "offscreen"])
         previous = qInstallMessageHandler(
-            lambda kind, context, text: print(text, file=sys.stderr)
-            if "The font families specified are invalid: HelveticaNeue" not in text else None)
+            lambda kind, context, text: print(text, file=sys.stderr))
         authority = FirmwareAuthorityServer(SEMVER, host="127.0.0.1", port=0,
                                             bundle_dir=make_bundle(directory), legacy_ports=(0,))
         backend = HVP2PBackend(version=SEMVER[1:], smoke_test=True, firmware_bundle=authority.bundle)

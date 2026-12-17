@@ -97,7 +97,9 @@ class Device:
                 after = int(query["after"][0])
                 self.cursors.append(after)
                 rows = [row for row in self.samples.values() if row[0] > after]
-                data.update(recent=rows[:32], gap=False, more=len(rows) > 32)
+                wrapped = len(rows) > 240
+                rows = rows[-240:]
+                data.update(recent=rows[:32], gap=wrapped, more=len(rows) > 32)
             if self.role == "pdm" and self.fw_authority_port is not None:
                 data["fw_authority_port"] = self.fw_authority_port
             if self.role == "pdm" and self.fw_authority_ip:
@@ -437,6 +439,43 @@ class PdmIntegration(unittest.TestCase):
         self.assertEqual(session.summary()["labels"], list(device.names))
         self.assertEqual(session.summary()["voltages"][0], 47.0)
         self.assertTrue(session.summary()["logging"])
+
+    def test_wrapped_ring_with_no_sd(self):
+        device = Device()
+        device.durable, device.sd = 0, False
+        for stamp in range(11500, 150000, 500):
+            device.add(stamp)
+        session = PdmSession(device.address, device.fetch)
+        for _ in range(7):
+            self.assertEqual(session.poll(), 0.05)
+        self.assertEqual(session.poll(), device.period / 1000)
+        self.assertEqual([row.id for row in session.timeline.after(0)], sorted(device.samples)[-240:])
+        device.add(150000)
+        session.poll()
+        self.assertEqual(session.cursor, 150000)
+        self.assertEqual(session.timeline.count, 241)
+
+    def test_volatile_history_first_connection_and_reboot(self):
+        for device, session_type in ((Device(), PdmSession), (WindDevice(), WsiSession)):
+            device.durable, device.sd = 0, False
+            for stamp in range(11500, 32000, 500):
+                device.add(stamp)
+            session = session_type(device.address, device.fetch)
+            self.assertEqual(session.poll(), 0.05)
+            session.poll()
+            self.assertEqual([row.id for row in session.timeline.after(0)], sorted(device.samples))
+            device.samples.clear()
+            device.boot = "replacement"
+            for stamp in (500, 1000, 1500):
+                device.add(stamp)
+            session.poll()
+            session.poll()
+            self.assertEqual([row.id for row in session.timeline.after(0)], [500, 1000, 1500])
+            previous = session.summary()
+            device.samples.pop(1500)
+            with self.assertRaises(ValueError):
+                session.poll()
+            self.assertEqual(session.summary(), previous)
 
     def test_partial_pages_and_missing_data(self):
         device = Device()
